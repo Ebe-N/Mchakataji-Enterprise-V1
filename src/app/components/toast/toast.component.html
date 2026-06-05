@@ -1,0 +1,14 @@
+<div class="toast-stack" aria-live="polite" aria-label="Notifications">
+  <div
+    *ngFor="let toast of toastSvc.toasts()"
+    class="toast"
+    [class.success]="toast.type === 'success'"
+    [class.error]="toast.type === 'error'"
+    [class.info]="toast.type === 'info'"
+    role="alert"
+    (click)="toastSvc.dismiss(toast.id)">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span class="toast-msg">{{ toast.message }}</span>
+    <button type="button" class="toast-close" aria-label="Dismiss">&#x2715;</button>
+  </div>
+</div>

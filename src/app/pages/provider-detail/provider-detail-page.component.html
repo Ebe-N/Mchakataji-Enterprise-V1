@@ -1,0 +1,66 @@
+<section class="detail-page" *ngIf="!loading() && provider(); else missing">
+
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/" fragment="providers">Professionals</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ provider()!.name }}</span>
+  </nav>
+
+  <a routerLink="/" fragment="providers" class="back-link">Back to professionals</a>
+
+  <div class="detail-header">
+    <span>{{ provider()!.name.charAt(0) }}</span>
+    <div>
+      <p class="eyebrow">Provider profile</p>
+      <h1>{{ provider()!.name }}</h1>
+      <p>{{ provider()!.trade }} · {{ provider()!.rating }} rating · {{ provider()!.jobs }} completed jobs</p>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <aside class="action-card">
+      <h2>Profile information</h2>
+      <dl>
+        <div><dt>Response time</dt><dd>{{ provider()!.responseTime }}</dd></div>
+        <div><dt>Distance</dt><dd>{{ provider()!.distance }}</dd></div>
+        <div><dt>Quote</dt><dd>{{ provider()!.quote }}</dd></div>
+        <div><dt>Availability</dt><dd>{{ provider()!.availability }}</dd></div>
+        <div><dt>Specialties</dt><dd>{{ (provider()!.specialties ?? [provider()!.trade]).join(', ') }}</dd></div>
+      </dl>
+    </aside>
+
+    <form class="action-card" (ngSubmit)="submit()">
+      <h2>Book this provider</h2>
+      <label>
+        Service
+        <input [ngModel]="booking().service" name="service" placeholder="e.g. Plumbing repair" (ngModelChange)="update('service', $event)">
+      </label>
+      <label>
+        Location
+        <input [ngModel]="booking().location" name="location" placeholder="e.g. Dar es Salaam" (ngModelChange)="update('location', $event)">
+      </label>
+      <label>
+        Schedule
+        <input [ngModel]="booking().schedule" name="schedule" placeholder="e.g. Today, Tomorrow" (ngModelChange)="update('schedule', $event)">
+      </label>
+      <button type="submit">Book provider</button>
+    </form>
+  </div>
+</section>
+
+<ng-template #missing>
+  <section class="detail-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a><span aria-hidden="true">/</span>
+      <a routerLink="/" fragment="providers">Professionals</a><span aria-hidden="true">/</span>
+      <span>Not found</span>
+    </nav>
+    <div *ngIf="loading()"><p>Loading provider…</p></div>
+    <div *ngIf="!loading()">
+      <h1>Provider not found</h1>
+      <a routerLink="/" class="back-link">Return home</a>
+    </div>
+  </section>
+</ng-template>

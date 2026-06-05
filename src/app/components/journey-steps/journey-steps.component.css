@@ -1,0 +1,27 @@
+.journey-section { padding: 78px clamp(18px, 5vw, 72px); }
+
+.journey {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(190px,1fr));
+  gap: 12px; padding: 0; margin: 0; list-style: none; overflow-x: auto;
+}
+
+.journey li {
+  min-height: 230px; padding: 18px;
+  color: white; background: var(--blue-800); border-radius: 8px; font-weight: 900;
+  transition: transform .18s, background-color .18s;
+}
+.journey li:hover { background: var(--blue-900); transform: translateY(-3px); }
+
+.journey span {
+  display: grid; place-items: center;
+  width: 38px; height: 38px; margin-bottom: 18px;
+  color: white; background: var(--orange-600); border-radius: 50%;
+}
+
+.journey strong, .journey small, .journey p { display: block; }
+.journey strong { margin-bottom: 4px; font-size: 1.08rem; }
+.journey small  { margin-bottom: 16px; color: rgba(255,255,255,.78); font-weight: 800; }
+.journey p      { margin: 0; color: rgba(255,255,255,.88); font-size: .95rem; line-height: 1.5; }
+
+@media (max-width: 620px) { .journey-section { padding: 56px 18px; } }

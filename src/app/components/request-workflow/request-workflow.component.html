@@ -1,0 +1,55 @@
+<section id="request" class="request-band">
+  <div class="request-copy">
+    <p class="eyebrow">Specific request</p>
+    <h2>Tell suppliers what you need. Let the right matches come to you.</h2>
+    <p>Capture the service, location, budget, and timing in one focused workflow.</p>
+  </div>
+
+  <form class="request-form" (ngSubmit)="submit()">
+    <label>
+      Service
+      <select [ngModel]="form.service" name="service" (ngModelChange)="update('service', $event)">
+        <option *ngFor="let category of categories" [value]="category.name">{{ category.name }}</option>
+      </select>
+    </label>
+    <label>
+      Location
+      <input [ngModel]="form.location" name="location" (ngModelChange)="update('location', $event)">
+    </label>
+    <label>
+      Budget
+      <input [ngModel]="form.budget" name="budget" (ngModelChange)="update('budget', $event)">
+    </label>
+    <label>
+      Preferred time
+      <select [ngModel]="form.schedule" name="schedule" (ngModelChange)="update('schedule', $event)">
+        <option>Today</option>
+        <option>Tomorrow</option>
+        <option>This week</option>
+        <option>Flexible</option>
+      </select>
+    </label>
+    <label class="full">
+      Details
+      <textarea
+        [ngModel]="form.details"
+        name="details"
+        (ngModelChange)="update('details', $event)"
+        placeholder="Describe the item, service, quantity, or issue."></textarea>
+    </label>
+    <button class="submit" type="submit">Post request</button>
+    <p *ngIf="submitted" class="success">Request saved. Matching providers are ready for review.</p>
+  </form>
+
+  <div class="request-history" *ngIf="savedRequests().length > 0">
+    <h3>Saved requests</h3>
+    <article *ngFor="let request of savedRequests()">
+      <div>
+        <strong>{{ request.service }}</strong>
+        <span>{{ request.location }} · {{ request.budget }}</span>
+        <small>{{ request.status }} · {{ request.createdAt }}</small>
+      </div>
+      <button type="button" (click)="removeRequest(request.id)">Remove</button>
+    </article>
+  </div>
+</section>

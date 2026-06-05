@@ -1,0 +1,63 @@
+.hero {
+  min-height: 640px;
+  display: grid;
+  align-items: end;
+  padding: 72px clamp(18px, 5vw, 72px) 54px;
+  color: white;
+  background:
+    linear-gradient(90deg, rgba(5,26,62,.96) 0%, rgba(5,37,86,.82) 39%, rgba(5,37,86,.22) 78%),
+    url('/assets/mchakataji_website_ui.png') center / cover no-repeat;
+}
+
+.hero-copy { width: min(100%, 860px); }
+
+h1 { margin: 0 0 22px; font-size: clamp(3rem, 7vw, 5.9rem); line-height: .98; }
+
+.hero-text { max-width: 680px; margin: 0; color: rgba(255,255,255,.88); font-size: 1.25rem; line-height: 1.7; }
+
+.search-panel {
+  display: grid;
+  grid-template-columns: 32px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 850px);
+  min-height: 78px;
+  margin-top: 28px;
+  padding: 10px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.magnifier {
+  position: relative; width: 22px; height: 22px; margin-left: 14px;
+  border: 3px solid var(--blue-900); border-radius: 50%;
+}
+.magnifier::after {
+  content: ''; position: absolute;
+  width: 12px; height: 3px; right: -10px; bottom: -6px;
+  background: var(--blue-900); transform: rotate(45deg); border-radius: 999px;
+}
+
+.search-panel input { min-width: 0; width: 100%; border: 0; outline: 0; color: var(--ink); font-size: 1.15rem; }
+
+.search-panel button {
+  min-height: 58px; padding: 0 30px;
+  color: white; background: var(--orange-600); border: 0; border-radius: 8px; font-weight: 800;
+}
+.search-panel button:hover { opacity: .88; }
+
+.trust-row { display: flex; flex-wrap: wrap; gap: 0; margin-top: 26px; color: rgba(255,255,255,.86); font-weight: 700; }
+.trust-row span { display: flex; align-items: center; }
+.trust-row span + span::before { content: '·'; margin: 0 18px; color: rgba(255,255,255,.4); font-weight: 400; }
+
+@media (max-width: 900px) { .hero { min-height: 600px; background-position: center; } }
+
+@media (max-width: 620px) {
+  .hero { min-height: 560px; padding-top: 48px; }
+  h1 { font-size: 2.7rem; }
+  .search-panel { grid-template-columns: 26px minmax(0,1fr); min-height: 68px; }
+  .search-panel button { grid-column: 1 / -1; width: 100%; }
+  .trust-row { gap: 14px; }
+  .trust-row span + span::before { display: none; }
+}

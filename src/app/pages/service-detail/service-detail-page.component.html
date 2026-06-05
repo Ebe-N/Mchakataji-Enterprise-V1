@@ -1,0 +1,71 @@
+<section class="detail-page" *ngIf="service; else missing">
+
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/" fragment="services">Services</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ service.name }}</span>
+  </nav>
+
+  <a routerLink="/" fragment="services" class="back-link">Back to services</a>
+
+  <div class="detail-header">
+    <span>{{ service.icon }}</span>
+    <div>
+      <p class="eyebrow">Service request</p>
+      <h1>{{ service.name }}</h1>
+      <p>{{ service.summary }}</p>
+    </div>
+  </div>
+
+  <div class="detail-grid">
+    <form class="action-card" (ngSubmit)="submit()">
+      <h2>Request this service</h2>
+      <label>
+        Location
+        <input [ngModel]="form().location" name="location" placeholder="e.g. Dar es Salaam" (ngModelChange)="update('location', $event)">
+      </label>
+      <label>
+        Budget
+        <input [ngModel]="form().budget" name="budget" placeholder="e.g. 500,000 Tsh" (ngModelChange)="update('budget', $event)">
+      </label>
+      <label>
+        Preferred time
+        <select [ngModel]="form().schedule" name="schedule" (ngModelChange)="update('schedule', $event)">
+          <option>Today</option><option>Tomorrow</option><option>This week</option><option>Flexible</option>
+        </select>
+      </label>
+      <label class="full">
+        Details
+        <textarea [ngModel]="form().details" name="details" placeholder="Describe what you need in detail." (ngModelChange)="update('details', $event)"></textarea>
+      </label>
+      <button type="submit">Submit request</button>
+    </form>
+
+    <aside class="action-card">
+      <h2>Required information</h2>
+      <ul>
+        <li *ngFor="let field of service.requestFields">{{ field }}</li>
+      </ul>
+      <h2>Matched providers</h2>
+      <p *ngIf="matchedProviders().length === 0" class="empty-hint">No direct matches yet — submit your request to get suggestions.</p>
+      <a *ngFor="let provider of matchedProviders()" class="provider-match"
+         [routerLink]="['/providers', data.providers.indexOf(provider)]">
+        {{ provider.name }} · {{ provider.quote }} · {{ provider.availability }}
+      </a>
+    </aside>
+  </div>
+</section>
+
+<ng-template #missing>
+  <section class="detail-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a><span aria-hidden="true">/</span>
+      <a routerLink="/" fragment="services">Services</a><span aria-hidden="true">/</span>
+      <span>Not found</span>
+    </nav>
+    <h1>Service not found</h1>
+    <a routerLink="/" class="back-link">Return home</a>
+  </section>
+</ng-template>

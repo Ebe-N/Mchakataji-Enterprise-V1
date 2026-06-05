@@ -1,0 +1,9 @@
+<main>
+  <app-site-header />
+  <div [@routeAnimation]="routeKey(outlet)" class="route-host">
+    <router-outlet #outlet="outlet" />
+  </div>
+  <app-site-footer />
+  <app-toast />
+  <app-scroll-top />
+</main>

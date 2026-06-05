@@ -1,0 +1,309 @@
+<section class="dashboard-page">
+
+  <!-- Profile banner -->
+  <div class="profile-banner">
+    <div class="profile-avatar">{{ (user()?.name ?? 'U').charAt(0).toUpperCase() }}</div>
+    <div class="profile-info">
+      <p class="eyebrow">{{ user()?.role }} workspace</p>
+      <h1>Welcome back, {{ (user()?.name ?? '').split(' ').at(0) }}</h1>
+      <p class="profile-email">{{ user()?.email }}</p>
+    </div>
+    <div class="sub-status" *ngIf="hasSubscription()">
+      <span class="sub-tier">{{ subscription()?.tier | titlecase }}</span>
+      <span>plan active</span>
+    </div>
+    <a class="sub-cta" routerLink="/subscribe" *ngIf="!hasSubscription()">
+      Subscribe to unlock full access &rarr;
+    </a>
+  </div>
+
+  <!-- Tab navigation -->
+  <nav class="tab-nav" role="tablist" aria-label="Dashboard sections">
+    <button *ngFor="let tab of availableTabs()" type="button" role="tab"
+      [class.active]="activeTab() === tab.id"
+      [attr.aria-selected]="activeTab() === tab.id"
+      (click)="activeTab.set(tab.id)">
+      {{ tab.label }}
+      <span class="tab-badge" *ngIf="tab.count() > 0">{{ tab.count() }}</span>
+    </button>
+  </nav>
+
+  <!-- Overview -->
+  <div *ngIf="activeTab() === 'overview'" class="tab-pane">
+    <div class="stats-row">
+      <article class="stat-card accent-orange"><strong>{{ requests().length }}</strong><span>Service requests</span></article>
+      <article class="stat-card accent-blue"><strong>{{ applications().length }}</strong><span>Tender applications</span></article>
+      <article class="stat-card accent-green"><strong>{{ bookings().length }}</strong><span>Provider bookings</span></article>
+      <article class="stat-card accent-violet"><strong>{{ jobs().length }}</strong><span>Service jobs</span></article>
+    </div>
+
+    <div class="admin-banner" *ngIf="isAdmin()">
+      <p class="eyebrow">Admin view</p>
+      <h2>Platform activity overview</h2>
+      <p>You are viewing all platform activity. {{ totalActivity() }} total records in local storage.</p>
+    </div>
+
+    <div class="empty-state" *ngIf="totalActivity() === 0">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="2"/>
+          <path d="M16 24h16M24 16v16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+      <h3>No activity yet</h3>
+      <p>Your requests, applications, and bookings will appear here once you start using the platform.</p>
+      <div class="empty-actions">
+        <a routerLink="/" fragment="services">Browse services</a>
+        <a routerLink="/" fragment="tenders">View tenders</a>
+        <a routerLink="/" fragment="providers">Find professionals</a>
+      </div>
+    </div>
+
+    <div class="section-preview" *ngIf="requests().length > 0">
+      <div class="preview-header">
+        <h2>Recent service requests</h2>
+        <button type="button" class="view-all-btn" (click)="activeTab.set('requests')">View all {{ requests().length }}</button>
+      </div>
+      <div class="activity-list">
+        <article *ngFor="let r of requests().slice(0,3)" class="activity-card">
+          <div class="activity-icon blue">SR</div>
+          <div class="activity-body">
+            <strong>{{ r.service }}</strong>
+            <span>{{ r.location }} · {{ r.budget }}</span>
+            <small>{{ r.createdAt }}</small>
+          </div>
+          <span class="status-badge badge-info">{{ r.status }}</span>
+        </article>
+      </div>
+    </div>
+
+    <div class="section-preview" *ngIf="applications().length > 0">
+      <div class="preview-header">
+        <h2>Recent tender applications</h2>
+        <button type="button" class="view-all-btn" (click)="activeTab.set('applications')">View all {{ applications().length }}</button>
+      </div>
+      <div class="activity-list">
+        <article *ngFor="let a of applications().slice(0,3)" class="activity-card">
+          <div class="activity-icon orange">TA</div>
+          <div class="activity-body">
+            <strong>{{ a.tenderTitle }}</strong>
+            <span>{{ isProvider() ? a.applicantName : a.companyName }} · {{ a.bidAmount }}</span>
+            <small>{{ a.submittedAt }}</small>
+          </div>
+          <span class="status-badge badge-success">{{ a.status }}</span>
+        </article>
+      </div>
+    </div>
+
+    <div class="section-preview" *ngIf="bookings().length > 0">
+      <div class="preview-header">
+        <h2>Recent provider bookings</h2>
+        <button type="button" class="view-all-btn" (click)="activeTab.set('bookings')">View all {{ bookings().length }}</button>
+      </div>
+      <div class="activity-list">
+        <article *ngFor="let b of bookings().slice(0,3)" class="activity-card">
+          <div class="activity-icon green">PB</div>
+          <div class="activity-body">
+            <strong>{{ isProvider() ? b.customerName : b.providerName }}</strong>
+            <span>{{ b.service }} · {{ b.location }} · {{ b.schedule }}</span>
+            <small>{{ b.createdAt }}</small>
+          </div>
+          <span class="status-badge badge-success">{{ b.status }}</span>
+        </article>
+      </div>
+    </div>
+
+    <div class="quick-section">
+      <h2>Explore the platform</h2>
+      <div class="quick-grid">
+        <a class="quick-card" routerLink="/" fragment="services"><strong>Services marketplace</strong><span>Browse and request business services</span></a>
+        <a class="quick-card" routerLink="/" fragment="tenders"><strong>Tender portal</strong><span>Discover and apply for open tenders</span></a>
+        <a class="quick-card" routerLink="/" fragment="providers"><strong>Trusted professionals</strong><span>View profiles and book specialists</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Requests -->
+  <div *ngIf="activeTab() === 'requests'" class="tab-pane">
+    <div class="pane-header"><h2>Service requests</h2><p>All service requests you have submitted through the platform.</p></div>
+    <div class="empty-state" *ngIf="requests().length === 0">
+      <div class="empty-icon"><svg viewBox="0 0 48 48" fill="none"><rect x="8" y="10" width="32" height="28" rx="3" stroke="currentColor" stroke-width="2"/><path d="M16 20h16M16 27h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <h3>No service requests yet</h3><p>Head to the services marketplace to submit your first request.</p>
+      <div class="empty-actions"><a routerLink="/" fragment="services">Browse services</a></div>
+    </div>
+    <div class="activity-list" *ngIf="requests().length > 0">
+      <article *ngFor="let r of requests()" class="activity-card activity-card--full">
+        <div class="activity-icon blue">SR</div>
+        <div class="activity-body">
+          <strong>{{ r.service }}</strong>
+          <span>{{ r.location }} · {{ r.budget }} · {{ r.schedule }}</span>
+          <small *ngIf="r.details" class="detail-text">{{ r.details }}</small>
+          <small>{{ r.createdAt }}</small>
+        </div>
+        <div class="card-meta">
+          <span class="status-badge badge-info">{{ r.status }}</span>
+          <code class="record-id">{{ r.id }}</code>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Applications -->
+  <div *ngIf="activeTab() === 'applications'" class="tab-pane">
+    <div class="pane-header">
+      <h2>Tender applications</h2>
+      <p *ngIf="!isProvider()">All applications you have submitted through the tender portal.</p>
+      <p *ngIf="isProvider()">Applications received for tenders you have published.</p>
+    </div>
+    <div class="empty-state" *ngIf="applications().length === 0">
+      <div class="empty-icon"><svg viewBox="0 0 48 48" fill="none"><rect x="8" y="10" width="32" height="28" rx="3" stroke="currentColor" stroke-width="2"/><path d="M16 20h16M16 27h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <h3>No applications yet</h3>
+      <p *ngIf="!isProvider()">Browse the tender portal and apply for open opportunities.</p>
+      <p *ngIf="isProvider()">No one has applied to your tenders yet.</p>
+      <div class="empty-actions" *ngIf="!isProvider()"><a routerLink="/" fragment="tenders">View tenders</a></div>
+    </div>
+    <div class="activity-list" *ngIf="applications().length > 0">
+      <article *ngFor="let a of applications()" class="activity-card activity-card--full">
+        <div class="activity-icon orange">TA</div>
+        <div class="activity-body">
+          <strong>{{ a.tenderTitle }}</strong>
+          <span *ngIf="!isProvider()">{{ a.companyName }} · {{ a.contact }}</span>
+          <span *ngIf="isProvider()">From: <b>{{ a.applicantName }}</b> ({{ a.applicantEmail }})</span>
+          <span>Bid: <b>{{ a.bidAmount }}</b></span>
+          <small *ngIf="a.notes" class="detail-text">{{ a.notes }}</small>
+          <small>{{ a.submittedAt }}</small>
+        </div>
+        <div class="card-meta">
+          <span class="status-badge badge-success">{{ a.status }}</span>
+          <code class="record-id">#{{ a.id }}</code>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Bookings -->
+  <div *ngIf="activeTab() === 'bookings'" class="tab-pane">
+    <div class="pane-header">
+      <h2>{{ isProvider() ? 'Incoming bookings' : 'Provider bookings' }}</h2>
+      <p *ngIf="!isProvider()">All professional bookings you have made through the platform.</p>
+      <p *ngIf="isProvider()">Customers who have booked your services.</p>
+    </div>
+    <div class="empty-state" *ngIf="bookings().length === 0">
+      <div class="empty-icon"><svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="18" r="8" stroke="currentColor" stroke-width="2"/><path d="M10 38c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <h3>{{ isProvider() ? 'No bookings received yet' : 'No bookings yet' }}</h3>
+      <p *ngIf="!isProvider()">Find and book a trusted professional for your next job.</p>
+      <p *ngIf="isProvider()">You will see customer bookings here once someone books your profile.</p>
+      <div class="empty-actions" *ngIf="!isProvider()"><a routerLink="/" fragment="providers">Find professionals</a></div>
+    </div>
+    <div class="activity-list" *ngIf="bookings().length > 0">
+      <article *ngFor="let b of bookings()" class="activity-card activity-card--full">
+        <div class="activity-icon green">PB</div>
+        <div class="activity-body">
+          <strong *ngIf="!isProvider()">{{ b.providerName }}</strong>
+          <strong *ngIf="isProvider()">{{ b.customerName }}</strong>
+          <span *ngIf="isProvider()">{{ b.customerEmail }}</span>
+          <span>{{ b.service }} · {{ b.location }}</span>
+          <span>Schedule: <b>{{ b.schedule }}</b></span>
+          <small>{{ b.createdAt }}</small>
+        </div>
+        <div class="card-meta">
+          <span class="status-badge badge-success">{{ b.status }}</span>
+          <code class="record-id">#{{ b.id }}</code>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Jobs -->
+  <div *ngIf="activeTab() === 'jobs'" class="tab-pane">
+    <div class="pane-header"><h2>Service jobs</h2><p>Jobs tracked through the full service flow — from booking to completion.</p></div>
+    <div class="empty-state" *ngIf="jobs().length === 0">
+      <div class="empty-icon"><svg viewBox="0 0 48 48" fill="none"><path d="M24 6v36M6 24h36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+      <h3>No jobs tracked yet</h3><p>Use the full service flow to track a job from start to completion.</p>
+      <div class="empty-actions"><a routerLink="/" fragment="flow">Start a job</a></div>
+    </div>
+    <div class="activity-list" *ngIf="jobs().length > 0">
+      <article *ngFor="let j of jobs()" class="activity-card activity-card--full">
+        <div class="activity-icon" [class]="jobStatusClass(j.status) === 'badge-success' ? 'green' : 'blue'">JB</div>
+        <div class="activity-body">
+          <strong>{{ j.service }}</strong>
+          <span>{{ j.providerName }} · {{ j.location }}</span>
+          <span>Payment: <b>{{ j.payment }}</b></span>
+          <span *ngIf="j.rating">Rating: <b>{{ j.rating }}/5</b></span>
+          <small *ngIf="j.review" class="detail-text">{{ j.review }}</small>
+          <small>{{ j.createdAt }}</small>
+        </div>
+        <div class="card-meta">
+          <span class="status-badge" [class]="jobStatusClass(j.status)">{{ j.status }}</span>
+          <code class="record-id">{{ j.id }}</code>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- Admin -->
+  <div *ngIf="activeTab() === 'admin'" class="tab-pane">
+
+    <div class="admin-stats-row" *ngIf="platformStats() as stats">
+      <div class="admin-stat"><strong>{{ stats.totalUsers }}</strong><span>Total users</span></div>
+      <div class="admin-stat accent-blue"><strong>{{ stats.customers }}</strong><span>Customers</span></div>
+      <div class="admin-stat accent-green"><strong>{{ stats.providers }}</strong><span>Providers</span></div>
+      <div class="admin-stat accent-orange"><strong>{{ stats.suppliers }}</strong><span>Suppliers</span></div>
+      <div class="admin-stat accent-violet"><strong>{{ stats.activeSubscriptions }}</strong><span>Active subs</span></div>
+      <div class="admin-stat"><strong>{{ stats.serviceRequests }}</strong><span>Requests</span></div>
+      <div class="admin-stat"><strong>{{ stats.tenderApplications }}</strong><span>Applications</span></div>
+      <div class="admin-stat"><strong>{{ stats.providerBookings }}</strong><span>Bookings</span></div>
+    </div>
+
+    <div class="pane-header">
+      <h2>User management</h2>
+      <p>View all registered users, assign roles, and suspend accounts.</p>
+    </div>
+
+    <div class="admin-loading" *ngIf="adminLoading()">
+      <svg class="spinner" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="40" stroke-dashoffset="10"/>
+      </svg>
+      Loading users…
+    </div>
+
+    <div class="user-table-wrapper" *ngIf="!adminLoading() && adminUsers().length > 0">
+      <table class="user-table">
+        <thead>
+          <tr><th>User</th><th>Role</th><th>SSO</th><th>Joined</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of adminUsers()">
+            <td class="user-cell">
+              <div class="user-avatar-sm">{{ u.name.charAt(0).toUpperCase() }}</div>
+              <div><strong>{{ u.name }}</strong><span>{{ u.email }}</span></div>
+            </td>
+            <td>
+              <span *ngIf="editingRoleFor() !== u.id" class="status-badge" [class]="roleBadgeClass(u.role)">{{ u.role }}</span>
+              <select *ngIf="editingRoleFor() === u.id" class="role-select" [value]="u.role"
+                      (change)="updateRole(u.id, $any($event.target).value)">
+                <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+              </select>
+            </td>
+            <td><span class="sso-chip" *ngIf="u.ssoProvider">{{ u.ssoProvider }}</span><span class="muted-text" *ngIf="!u.ssoProvider">—</span></td>
+            <td class="muted-text">{{ u.createdAt | date:'mediumDate' }}</td>
+            <td><span class="status-badge" [class]="u.active ? 'badge-success' : 'badge-pending'">{{ u.active ? 'Active' : 'Suspended' }}</span></td>
+            <td class="action-cell">
+              <button type="button" class="action-btn" (click)="editingRoleFor.set(editingRoleFor() === u.id ? null : u.id)">
+                {{ editingRoleFor() === u.id ? 'Cancel' : 'Edit role' }}
+              </button>
+              <button type="button" class="action-btn" [class.danger]="u.active" (click)="toggleUserActive(u.id, !u.active)">
+                {{ u.active ? 'Suspend' : 'Activate' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="!adminLoading() && adminUsers().length === 0">
+      <h3>No users found</h3>
+      <p>Users will appear here once the backend is connected.</p>
+    </div>
+
+  </div>
+
+</section>

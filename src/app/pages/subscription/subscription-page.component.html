@@ -1,0 +1,128 @@
+<div class="sub-page">
+
+  <header class="sub-hero">
+    <p class="eyebrow">Subscription required</p>
+    <h1>Choose the plan that fits your business.</h1>
+    <p>Subscribe to unlock the services marketplace, tender portal, and trusted professionals network. Cancel any time.</p>
+  </header>
+
+  <div class="plan-grid">
+    <article
+      *ngFor="let plan of plans"
+      class="plan-card"
+      [class.highlighted]="plan.highlighted"
+      [class.premium-plan]="plan.tier === 'premium'"
+      [class.selected]="selectedTier() === plan.tier">
+
+      <div class="plan-badge" *ngIf="plan.badge">{{ plan.badge }}</div>
+
+      <h2>{{ plan.name }}</h2>
+
+      <div class="plan-price">
+        <span class="amount">{{ plan.price | number }}</span>
+        <span class="currency">Tsh<span class="period">/mo</span></span>
+      </div>
+
+      <ul class="feature-list">
+        <li *ngFor="let feature of plan.features">
+          <svg class="check-icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414L8.414 15l-5.121-5.121a1 1 0 011.414-1.414L8.414 12.172l6.879-6.879a1 1 0 011.414 0z" clip-rule="evenodd"/>
+          </svg>
+          {{ feature }}
+        </li>
+      </ul>
+
+      <button
+        type="button"
+        class="select-btn"
+        [class.active]="selectedTier() === plan.tier"
+        (click)="selectPlan(plan.tier)">
+        {{ selectedTier() === plan.tier ? '&#10003; Selected' : 'Choose ' + plan.name }}
+      </button>
+    </article>
+  </div>
+
+  <div class="payment-section" *ngIf="selectedTier()">
+    <div class="payment-card">
+      <div class="payment-summary">
+        <p class="eyebrow">Complete your subscription</p>
+        <h2>{{ selectedPlan()?.name }} — {{ selectedPlan()?.price | number }} Tsh / month</h2>
+        <p>Your subscription activates immediately. A confirmation is sent to your email address below.</p>
+      </div>
+
+      <form class="payment-form" (ngSubmit)="activate()">
+        <h3>Your details</h3>
+
+        <label>
+          Full name *
+          <input
+            type="text"
+            [ngModel]="fullName()"
+            name="fullName"
+            (ngModelChange)="fullName.set($event)"
+            placeholder="Jane Mwangi"
+            required>
+        </label>
+
+        <label>
+          Email address *
+          <input
+            type="email"
+            [ngModel]="email()"
+            name="email"
+            (ngModelChange)="email.set($event)"
+            placeholder="you@example.com"
+            required>
+          <span class="field-hint">We send updates, tender alerts, and your receipt here.</span>
+        </label>
+
+        <label>
+          Phone number (M-Pesa)
+          <input
+            type="tel"
+            [ngModel]="phone()"
+            name="phone"
+            (ngModelChange)="phone.set($event)"
+            placeholder="+255 700 000 000">
+          <span class="field-hint">Used for M-Pesa payment confirmation.</span>
+        </label>
+
+        <button type="submit" class="activate-btn" [disabled]="processing()">
+          <span *ngIf="!processing()">Activate {{ selectedPlan()?.name }} &rarr;</span>
+          <span *ngIf="processing()" class="spinner-row">
+            <svg class="spinner" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="40" stroke-dashoffset="10"/>
+            </svg>
+            Processing…
+          </span>
+        </button>
+      </form>
+    </div>
+
+    <p class="sub-footer">
+      All plans include 30-day access, renewed automatically. Payments are processed via M-Pesa or card.
+      Questions? Email <strong>support&#64;mchakataji.co.tz</strong>
+    </p>
+  </div>
+
+  <!-- Assurance row -->
+  <div class="assurance-row">
+    <div class="assurance-item">
+      <strong>M-Pesa &amp; card</strong>
+      <span>Pay securely via Vodacom M-Pesa, Airtel Money, or debit / credit card.</span>
+    </div>
+    <div class="assurance-item">
+      <strong>Cancel any time</strong>
+      <span>No lock-in. Your subscription runs exactly 30 days from activation.</span>
+    </div>
+    <div class="assurance-item">
+      <strong>Email receipt</strong>
+      <span>A confirmation and tax receipt is sent to your address immediately.</span>
+    </div>
+    <div class="assurance-item">
+      <strong>Support included</strong>
+      <span>Every plan includes access to our support team via email and live chat.</span>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,22 @@
+<app-hero-search
+  [query]="query()"
+  (queryChange)="query.set($event)"
+  (searchAll)="selectCategory('All')" />
+
+<app-quick-stats [stats]="stats" />
+
+<app-services-marketplace
+  [categories]="filteredCategories()"
+  [serviceOptions]="serviceOptions"
+  [selectedCategory]="selectedCategory()"
+  (categorySelected)="selectCategory($event)" />
+
+<app-tender-portal
+  [tenders]="filteredTenders()"
+  (tenderApplied)="onTenderApplied($event)" />
+
+<app-provider-list
+  [providers]="providers()"
+  (providerBooked)="onProviderBooked($event)" />
+
+<app-journey-steps [steps]="journey" />

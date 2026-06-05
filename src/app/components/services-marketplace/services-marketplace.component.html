@@ -1,0 +1,44 @@
+<section id="services" class="section">
+  <div class="section-heading">
+    <p class="eyebrow">Services marketplace</p>
+    <h2>Start with what you need today.</h2>
+    <p>Browse common business services, request a quote, or move directly into tender discovery.</p>
+  </div>
+
+  <div class="filters" aria-label="Service filters">
+    <button *ngFor="let option of serviceOptions" type="button"
+      [class.active]="selectedCategory === option"
+      (click)="categorySelected.emit(option)">
+      {{ option }}
+    </button>
+  </div>
+
+  <div class="carousel" role="region" aria-label="Service cards">
+    <button class="carousel-arrow" type="button" aria-label="Previous services"
+      [disabled]="currentPage() === 0" (click)="prev()">&#8592;</button>
+
+    <div class="service-grid" [class.transitioning]="transitioning()">
+      <article *ngFor="let category of visibleCategories()" class="service-card" [class]="category.accent">
+        <span class="service-icon">{{ category.icon }}</span>
+        <h3>{{ category.name }}</h3>
+        <p>{{ category.summary }}</p>
+        <a class="card-action" [routerLink]="serviceUrl(category)">Open service</a>
+      </article>
+    </div>
+
+    <button class="carousel-arrow" type="button" aria-label="Next services"
+      [disabled]="currentPage() === totalPages() - 1" (click)="next()">&#8594;</button>
+  </div>
+
+  <div class="carousel-footer" *ngIf="totalPages() > 1">
+    <div class="carousel-dots" role="tablist" aria-label="Service pages">
+      <button *ngFor="let page of pagesArray()" type="button" role="tab" class="dot"
+        [class.active]="page === currentPage()"
+        [attr.aria-selected]="page === currentPage()"
+        [attr.aria-label]="'Page ' + (page + 1)"
+        (click)="goToPage(page)">
+      </button>
+    </div>
+    <span class="carousel-counter">{{ currentPage() + 1 }} of {{ totalPages() }}</span>
+  </div>
+</section>

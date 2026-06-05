@@ -1,0 +1,65 @@
+.detail-page { padding: 56px clamp(18px, 5vw, 72px) 80px; }
+
+.breadcrumb {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 20px; color: var(--muted); font-size: .83rem; font-weight: 700;
+}
+.breadcrumb a:hover { color: var(--blue-800); }
+.breadcrumb span[aria-hidden] { color: var(--line); font-weight: 400; }
+
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--blue-800); font-weight: 900; margin-bottom: 24px;
+  border-bottom: 1.5px solid transparent;
+}
+.back-link::before { content: '←'; display: inline-block; transition: transform .15s; }
+.back-link:hover { color: var(--blue-950); border-bottom-color: var(--blue-800); }
+.back-link:hover::before { transform: translateX(-3px); }
+
+.detail-header { display: flex; gap: 22px; margin: 0 0 32px; flex-wrap: wrap; }
+.detail-header span {
+  display: grid; place-items: center;
+  width: 72px; height: 72px; flex-shrink: 0;
+  color: var(--blue-800); background: var(--blue-100);
+  border-radius: 50%; font-weight: 900; font-size: 1.6rem;
+}
+
+h1, h2, p { margin-top: 0; }
+h1, h2 { color: var(--blue-950); }
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, .55fr) minmax(0, 1fr);
+  gap: 22px;
+}
+
+.action-card {
+  display: grid; gap: 16px; padding: 24px;
+  background: white; border: 1px solid var(--line);
+  border-radius: 8px; box-shadow: 0 12px 28px rgba(10,43,91,.08);
+  align-content: start;
+}
+
+dl { display: grid; gap: 14px; margin: 0; }
+dt { color: var(--muted); font-size: .78rem; font-weight: 900; text-transform: uppercase; }
+dd { margin: 4px 0 0; color: var(--blue-950); font-weight: 700; }
+
+label { display: grid; gap: 8px; color: var(--blue-950); font-weight: 800; }
+
+input {
+  min-height: 46px; padding: 0 13px;
+  border: 1px solid var(--line); border-radius: 8px; outline: none;
+  transition: border-color .15s;
+}
+input:focus { border-color: var(--blue-800); }
+input::placeholder { color: var(--muted); opacity: .65; }
+
+button {
+  min-height: 48px; color: white; background: var(--orange-600);
+  border: 0; border-radius: 8px; font-weight: 900;
+}
+button:hover { opacity: .88; }
+
+.success { color: var(--green-700); font-weight: 900; }
+
+@media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }

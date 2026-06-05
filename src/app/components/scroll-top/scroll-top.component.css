@@ -1,0 +1,36 @@
+.scroll-top-btn {
+  position: fixed;
+  bottom: 28px;
+  left: 28px;
+  z-index: 100;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: var(--blue-800);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  font-size: 1.25rem;
+  line-height: 1;
+  animation: popIn 0.2s ease;
+}
+
+.scroll-top-btn:hover {
+  background: var(--blue-950);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 480px) {
+  .scroll-top-btn {
+    bottom: 16px;
+    left: 16px;
+    width: 40px;
+    height: 40px;
+  }
+}

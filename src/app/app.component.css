@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+
+.route-host {
+  min-height: 60vh;
+}

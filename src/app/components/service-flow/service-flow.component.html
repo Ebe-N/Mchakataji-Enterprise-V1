@@ -1,0 +1,169 @@
+<section id="flow" class="flow-section">
+  <div class="section-heading">
+    <p class="eyebrow">Service flow</p>
+    <h2>Move from finding a service to completing the job.</h2>
+    <p>Each service now has an action path: choose, request, compare, book, track, and review.</p>
+  </div>
+
+  <div class="flow-shell">
+    <aside class="flow-steps" aria-label="Service process steps">
+      <button type="button" [class.active]="stage() === 'discover'" (click)="moveTo('discover')">
+        <span>1</span>
+        Discover
+      </button>
+      <button type="button" [class.active]="stage() === 'request'" (click)="moveTo('request')">
+        <span>2</span>
+        Request
+      </button>
+      <button type="button" [class.active]="stage() === 'match'" (click)="moveTo('match')">
+        <span>3</span>
+        Matching
+      </button>
+      <button type="button" [class.active]="stage() === 'book'" (click)="moveTo('book')">
+        <span>4</span>
+        Booking
+      </button>
+      <button type="button" [class.active]="stage() === 'deliver'" (click)="moveTo('deliver')">
+        <span>5</span>
+        Delivery
+      </button>
+      <button type="button" [class.active]="stage() === 'complete'" (click)="moveTo('complete')">
+        <span>6</span>
+        Completion
+      </button>
+    </aside>
+
+    <div class="flow-panel">
+      <section *ngIf="stage() === 'discover'" class="stage-grid">
+        <article *ngFor="let category of categories" class="service-option">
+          <span>{{ category.icon }}</span>
+          <div>
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.summary }}</p>
+            <small>{{ category.estimatedTurnaround }}</small>
+          </div>
+          <button type="button" (click)="selectService(category.name)">Use this service</button>
+        </article>
+      </section>
+
+      <section *ngIf="stage() === 'request'" class="stage-two">
+        <div>
+          <h3>{{ activeService().name }}</h3>
+          <p>{{ activeService().summary }}</p>
+          <ul>
+            <li *ngFor="let field of activeService().requestFields">{{ field }}</li>
+          </ul>
+        </div>
+        <div class="summary-card">
+          <span>Draft request</span>
+          <strong>{{ form.service }}</strong>
+          <p>{{ form.location }} · {{ form.budget }} · {{ form.schedule }}</p>
+          <button type="button" (click)="submitAndMatch()">
+            {{ submitted ? 'Review matches' : 'Submit and find matches' }}
+          </button>
+        </div>
+      </section>
+
+      <section *ngIf="stage() === 'match'" class="match-list">
+        <article *ngFor="let provider of matchedProviders()" class="match-card">
+          <div class="avatar" aria-hidden="true">{{ provider.name.charAt(0) }}</div>
+          <div>
+            <h3>{{ provider.name }}</h3>
+            <p>{{ provider.trade }} · {{ provider.distance }} · {{ provider.responseTime }}</p>
+            <div class="chips">
+              <span>{{ provider.rating }} rating</span>
+              <span>{{ provider.jobs }} jobs</span>
+              <span *ngIf="provider.verified">Verified</span>
+            </div>
+          </div>
+          <div class="quote-box">
+            <strong>{{ provider.quote }}</strong>
+            <small>{{ provider.availability }}</small>
+            <button type="button" (click)="selectProvider(provider.name)">Select</button>
+          </div>
+        </article>
+      </section>
+
+      <section *ngIf="stage() === 'book'" class="stage-two">
+        <div>
+          <h3>Confirm booking</h3>
+          <p>{{ selectedProvider().name }} is ready for {{ form.service }} in {{ form.location }}.</p>
+          <div class="payment-list">
+            <label *ngFor="let option of paymentOptions" [class.checked]="selectedPayment() === option.name">
+              <input
+                type="radio"
+                name="payment"
+                [ngModel]="selectedPayment()"
+                [value]="option.name"
+                (ngModelChange)="selectedPayment.set($event)">
+              <span>
+                <strong>{{ option.name }}</strong>
+                {{ option.detail }}
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="summary-card">
+          <span>Booking summary</span>
+          <strong>{{ selectedProvider().quote }}</strong>
+          <p>{{ selectedPayment() }} · {{ selectedProvider().availability }}</p>
+          <button type="button" (click)="confirmBooking()">Confirm and track</button>
+        </div>
+      </section>
+
+      <section *ngIf="stage() === 'deliver'" class="stage-two">
+        <div>
+          <h3>Track delivery</h3>
+          <p>The user can follow progress from acceptance to work completion.</p>
+          <p *ngIf="activeJob()">Current status: <strong>{{ activeJob().status }}</strong></p>
+          <ol class="updates">
+            <li *ngFor="let update of deliveryUpdates">
+              <strong>{{ update.status }}</strong>
+              <span>{{ update.detail }}</span>
+            </li>
+          </ol>
+        </div>
+        <div class="summary-card">
+          <span>Current provider</span>
+          <strong>{{ selectedProvider().name }}</strong>
+          <p>{{ form.service }} · {{ form.schedule }}</p>
+          <button type="button" (click)="startDelivery()">Start progress</button>
+          <button type="button" (click)="completeJob()">Mark completed</button>
+        </div>
+      </section>
+
+      <section *ngIf="stage() === 'complete'" class="stage-two">
+        <div>
+          <h3>Complete and review</h3>
+          <p>Confirm the job, rate the provider, and help the next user choose confidently.</p>
+          <label>
+            Rating
+            <input type="range" min="1" max="5" [ngModel]="rating()" (ngModelChange)="rating.set($event)">
+          </label>
+          <label>
+            Review
+            <textarea [ngModel]="review()" (ngModelChange)="review.set($event)"></textarea>
+          </label>
+        </div>
+        <div class="summary-card">
+          <span>Completed service</span>
+          <strong>{{ rating() }} / 5</strong>
+          <p>{{ review() }}</p>
+          <button type="button" (click)="moveTo('discover')">Start another service</button>
+        </div>
+      </section>
+
+      <section class="job-history" *ngIf="jobs().length > 0">
+        <h3>Service jobs</h3>
+        <article *ngFor="let job of jobs()">
+          <div>
+            <strong>{{ job.service }}</strong>
+            <span>{{ job.providerName }} · {{ job.location }} · {{ job.payment }}</span>
+            <small>{{ job.status }} · {{ job.createdAt }}</small>
+          </div>
+          <button type="button" (click)="activeJobId.set(job.id); moveTo('deliver')">Track</button>
+        </article>
+      </section>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,67 @@
+<section id="providers" class="provider-band">
+  <div class="section-heading">
+    <p class="eyebrow">Trusted professionals</p>
+    <h2>Compare profiles before booking.</h2>
+  </div>
+
+  <div class="provider-grid">
+    <article *ngFor="let provider of visibleProviders()" class="provider-card">
+      <div class="avatar" aria-hidden="true">{{ provider.name.charAt(0) }}</div>
+      <h3>{{ provider.name }}</h3>
+      <p>{{ provider.trade }}</p>
+      <div class="provider-meta">
+        <span>{{ provider.rating }} rating</span>
+        <span>{{ provider.distance }}</span>
+        <span>{{ provider.jobs }} jobs</span>
+      </div>
+      <a class="profile-link" [routerLink]="['/providers', provider.id]">View and book</a>
+    </article>
+  </div>
+
+  <div class="list-footer" *ngIf="hasMore()">
+    <button type="button" class="show-more-btn" (click)="showAll.set(!showAll())">
+      <span *ngIf="!showAll()">Show all {{ _providers().length }} professionals</span>
+      <span *ngIf="showAll()">Show fewer</span>
+    </button>
+    <span class="list-count">Showing {{ visibleProviders().length }} of {{ _providers().length }}</span>
+  </div>
+
+  <aside class="provider-workspace" *ngIf="selectedProvider() as provider">
+    <div class="workspace-header">
+      <div>
+        <h3>{{ provider.name }}</h3>
+        <p>{{ provider.trade }} · {{ provider.rating }} rating · {{ provider.responseTime }}</p>
+      </div>
+      <button type="button" (click)="closeProfile()">Close</button>
+    </div>
+
+    <div class="profile-details">
+      <div><strong>Quote</strong><span>{{ provider.quote }}</span></div>
+      <div><strong>Availability</strong><span>{{ provider.availability }}</span></div>
+      <div><strong>Specialties</strong><span>{{ (provider.specialties ?? [provider.trade]).join(', ') }}</span></div>
+    </div>
+
+    <form class="booking-form" (ngSubmit)="bookProvider()">
+      <label>
+        Service
+        <input [ngModel]="booking().service" name="service" placeholder="e.g. Plumbing repair" (ngModelChange)="updateBooking('service', $event)">
+      </label>
+      <label>
+        Location
+        <input [ngModel]="booking().location" name="location" placeholder="e.g. Dar es Salaam" (ngModelChange)="updateBooking('location', $event)">
+      </label>
+      <label>
+        Schedule
+        <select [ngModel]="booking().schedule" name="schedule" (ngModelChange)="updateBooking('schedule', $event)">
+          <option>Today</option>
+          <option>Tomorrow</option>
+          <option>This week</option>
+          <option>Flexible</option>
+        </select>
+      </label>
+      <button type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Booking…' : 'Book provider' }}
+      </button>
+    </form>
+  </aside>
+</section>

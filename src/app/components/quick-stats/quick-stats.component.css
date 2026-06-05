@@ -1,0 +1,19 @@
+.quick-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; width: min(90vw, 1280px); margin: 34px auto 0;
+  overflow: hidden; background: rgba(255,255,255,.28);
+  border-radius: 8px; box-shadow: var(--shadow);
+}
+
+.quick-stats div {
+  display: grid; gap: 6px; padding: 28px;
+  color: white; background: var(--blue-900);
+  transition: background-color .18s;
+}
+.quick-stats div:hover { background: var(--blue-800); }
+
+.quick-stats strong { font-size: 1.7rem; }
+.quick-stats span   { color: rgba(255,255,255,.72); font-size: .9rem; }
+
+@media (max-width: 900px) { .quick-stats { grid-template-columns: repeat(2,1fr); width: auto; margin: 0; border-radius: 0; } }
+@media (max-width: 520px)  { .quick-stats { grid-template-columns: 1fr; } }

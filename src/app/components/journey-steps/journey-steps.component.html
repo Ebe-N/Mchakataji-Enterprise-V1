@@ -1,0 +1,14 @@
+<section id="journey" class="journey-section">
+  <div class="section-heading">
+    <p class="eyebrow">User journey</p>
+    <h2>One app. Seven simple steps. Total peace of mind.</h2>
+  </div>
+  <ol class="journey">
+    <li *ngFor="let step of steps; let index = index">
+      <span>{{ index + 1 }}</span>
+      <strong>{{ step.name }}</strong>
+      <small>{{ step.context }}</small>
+      <p>{{ step.action }}</p>
+    </li>
+  </ol>
+</section>

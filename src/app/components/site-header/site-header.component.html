@@ -1,0 +1,26 @@
+<header class="topbar">
+  <a class="brand" routerLink="/" aria-label="Mchakataji Enterprise home">
+    <img src="assets/mchakataji-logo.jpg" alt="Mchakataji Enterprise logo">
+  </a>
+
+  <nav aria-label="Primary navigation">
+    <a routerLink="/" fragment="services"  [class.active]="activeSection() === 'services'">Services</a>
+    <a routerLink="/" fragment="tenders"   [class.active]="activeSection() === 'tenders'">Tenders</a>
+    <a routerLink="/" fragment="providers" [class.active]="activeSection() === 'providers'">Providers</a>
+    <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+  </nav>
+
+  <div class="auth-actions">
+    <ng-container *ngIf="!auth.isAuthenticated(); else signedIn">
+      <a class="register-btn" routerLink="/register">Register</a>
+      <a class="login-btn" routerLink="/login" aria-label="Open login page">
+        <span class="login-icon" aria-hidden="true"></span>
+        <span>Login</span>
+      </a>
+    </ng-container>
+    <ng-template #signedIn>
+      <span class="user-chip">{{ (auth.user()?.name ?? '').split(' ').at(0) }}</span>
+      <button class="login-btn" type="button" (click)="auth.logout()">Logout</button>
+    </ng-template>
+  </div>
+</header>

@@ -1,0 +1,27 @@
+<section id="home" class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Tanzania's multi-service business platform</p>
+    <h1>Connecting Opportunities. Delivering Value.</h1>
+    <p class="hero-text">
+      Mchakataji connects businesses with verified suppliers, active tenders, trusted professionals,
+      and everyday services across Tanzania.
+    </p>
+
+    <div class="search-panel" role="search">
+      <span class="magnifier" aria-hidden="true"></span>
+      <input
+        type="search"
+        [ngModel]="query"
+        (ngModelChange)="queryChange.emit($event)"
+        placeholder="Find products, services, suppliers, or tenders"
+        aria-label="Search Mchakataji">
+      <button type="button" (click)="searchAll.emit()">Search</button>
+    </div>
+
+    <div class="trust-row" aria-label="Platform highlights">
+      <span>Trusted &amp; secure</span>
+      <span>Verified providers</span>
+      <span>Nationwide opportunities</span>
+    </div>
+  </div>
+</section>

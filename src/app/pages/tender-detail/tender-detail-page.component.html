@@ -1,0 +1,67 @@
+<section class="detail-page" *ngIf="!loading() && tender(); else missing">
+
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/">Home</a>
+    <span aria-hidden="true">/</span>
+    <a routerLink="/" fragment="tenders">Tenders</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ tender()!.title }}</span>
+  </nav>
+
+  <a routerLink="/" fragment="tenders" class="back-link">Back to tenders</a>
+
+  <div class="detail-header">
+    <p class="eyebrow">{{ tender()!.category }}</p>
+    <h1>{{ tender()!.title }}</h1>
+    <p>{{ tender()!.organization }} · {{ tender()!.location }}</p>
+  </div>
+
+  <div class="detail-grid">
+    <aside class="action-card">
+      <h2>Tender details</h2>
+      <dl>
+        <div><dt>Budget</dt><dd>{{ tender()!.budget }}</dd></div>
+        <div><dt>Deadline</dt><dd>{{ tender()!.deadline }}</dd></div>
+        <div><dt>Submission</dt><dd>Complete the application form and submit as a supplier.</dd></div>
+      </dl>
+    </aside>
+
+    <form class="action-card" (ngSubmit)="submit()">
+      <h2>Apply for this tender</h2>
+      <label>
+        Company or supplier name
+        <input [ngModel]="application().companyName" name="companyName" placeholder="Your company name" (ngModelChange)="update('companyName', $event)">
+      </label>
+      <label>
+        Contact
+        <input [ngModel]="application().contact" name="contact" placeholder="Phone or email" (ngModelChange)="update('contact', $event)">
+      </label>
+      <label>
+        Bid amount
+        <input [ngModel]="application().bidAmount" name="bidAmount" placeholder="Your bid in Tsh" (ngModelChange)="update('bidAmount', $event)">
+      </label>
+      <label>
+        Supporting notes
+        <textarea [ngModel]="application().notes" name="notes" placeholder="Mention certifications, capacity, delivery timeline." (ngModelChange)="update('notes', $event)"></textarea>
+      </label>
+      <button type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Submitting…' : 'Submit application' }}
+      </button>
+    </form>
+  </div>
+</section>
+
+<ng-template #missing>
+  <section class="detail-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a><span aria-hidden="true">/</span>
+      <a routerLink="/" fragment="tenders">Tenders</a><span aria-hidden="true">/</span>
+      <span>Not found</span>
+    </nav>
+    <div *ngIf="loading()"><p>Loading tender…</p></div>
+    <div *ngIf="!loading()">
+      <h1>Tender not found</h1>
+      <a routerLink="/" class="back-link">Return home</a>
+    </div>
+  </section>
+</ng-template>
